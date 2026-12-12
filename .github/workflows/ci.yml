@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site files exist
+        run: |
+          test -s index.html
+          grep -q "<title>" index.html
+      - name: No obvious secrets committed
+        run: |
+          if grep -RInE "(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN (RSA |EC )?PRIVATE KEY-----)" --exclude-dir=.git .; then
+            echo "Possible secret found"; exit 1
+          fi
